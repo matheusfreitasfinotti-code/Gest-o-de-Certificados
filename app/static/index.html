@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestão de Certificados e-CNPJ</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">🔐</span>
+      <div>
+        <h1>Gestão de Certificados e-CNPJ</h1>
+        <p class="sub">Alertas automáticos de vencimento e bloqueio cirúrgico de operações fiscais</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="lastCheck" class="muted small">Última verificação: —</span>
+      <button id="btnForceCheck" class="btn btn-primary">⟳ Forçar Verificação Agora</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="cards" id="summaryCards">
+      <article class="card card-valid"><span class="card-label">Em dia</span><strong id="sumValid">–</strong></article>
+      <article class="card card-soon"><span class="card-label">Vencendo em breve</span><strong id="sumSoon">–</strong></article>
+      <article class="card card-expired"><span class="card-label">Vencidos</span><strong id="sumExpired">–</strong></article>
+      <article class="card card-none"><span class="card-label">Sem certificado</span><strong id="sumNone">–</strong></article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Clientes</h2>
+        <button id="btnNewClient" class="btn btn-ghost">+ Novo cliente</button>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>CNPJ</th>
+              <th>Status</th>
+              <th>Validade</th>
+              <th>Operações fiscais</th>
+              <th class="right">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="clientsBody">
+            <tr><td colspan="6" class="muted">Carregando…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><h2>Alertas automáticos</h2><span class="muted small" id="alertsCount"></span></div>
+        <ul class="feed" id="alertsList"><li class="muted">Nenhum alerta ainda.</li></ul>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Trilha de auditoria</h2><span class="muted small">bloqueios e liberações</span></div>
+        <ul class="feed" id="auditList"><li class="muted">Nenhum evento ainda.</li></ul>
+      </div>
+    </section>
+
+    <section class="panel samples">
+      <div class="panel-head">
+        <h2>📁 Certificados de teste prontos</h2>
+        <span class="pill">Senha: <code id="samplePwd">123456</code></span>
+      </div>
+      <p class="muted small">Pasta no servidor: <code id="sampleDir">sample_certs/</code> — clique no nome para baixar e depois use “Renovar Certificado”.</p>
+      <ul class="samples-list" id="samplesList"></ul>
+    </section>
+  </main>
+
+  <!-- Modal: upload / renovação -->
+  <dialog id="uploadDialog" class="modal">
+    <form id="uploadForm" method="dialog">
+      <h3>Renovar certificado</h3>
+      <p class="muted small" id="uploadClientInfo"></p>
+      <label>Arquivo do certificado (.pfx / .p12)
+        <input type="file" id="uploadFile" accept=".pfx,.p12" required>
+      </label>
+      <label>Senha do certificado
+        <input type="password" id="uploadPassword" value="123456" autocomplete="off">
+      </label>
+      <p class="hint">Os certificados de teste usam a senha <code>123456</code>.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close>Cancelar</button>
+        <button type="submit" class="btn btn-primary" id="uploadSubmit">Enviar e validar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: novo cliente -->
+  <dialog id="clientDialog" class="modal">
+    <form id="clientForm" method="dialog">
+      <h3>Novo cliente</h3>
+      <label>Razão social <input id="cName" required minlength="2"></label>
+      <label>CNPJ <input id="cCnpj" required placeholder="00.000.000/0000-00"></label>
+      <label>E-mail <input id="cEmail" type="email"></label>
+      <label>Telefone <input id="cPhone"></label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close>Cancelar</button>
+        <button type="submit" class="btn btn-primary">Cadastrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: resultado de operação -->
+  <dialog id="resultDialog" class="modal modal-wide">
+    <div>
+      <div id="resultBanner" class="banner"></div>
+      <p id="resultText"></p>
+      <details open>
+        <summary class="small muted">Resposta da API (<span id="resultHttp"></span>)</summary>
+        <pre id="resultJson" class="json"></pre>
+      </details>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="resultRenew" hidden>Renovar certificado</button>
+        <button type="button" class="btn btn-primary" data-close>Fechar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
